@@ -24,4 +24,10 @@ export default {
   hideSection: 'Hide section "{0}"',
   toastSection: 'Section "{0}" hidden. You can bring it back in the extension settings.',
   carousel: 'Home page carousel',
+  // inside a hidden-tile placeholder, which can be small: keep the question short, buttons one word.
+  // A polite request, never an order.
+  rateAsk: 'Enjoying the extension? We would be grateful for a rating or your support.',
+  rateSupport: 'Support',
+  rateBtn: 'Rate',
+  rateNo: 'Ignore',
 } as const;

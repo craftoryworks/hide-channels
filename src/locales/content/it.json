@@ -20,5 +20,9 @@
   "toastShown": "{0} non è più tra i nascosti.",
   "hideSection": "Nascondi la sezione “{0}”",
   "toastSection": "Sezione “{0}” nascosta. Puoi ripristinarla nelle impostazioni dell’estensione.",
-  "carousel": "Carosello della home page"
+  "carousel": "Carosello della home page",
+  "rateAsk": "Ti piace l’estensione? Ti saremmo grati per una recensione o per il tuo supporto.",
+  "rateSupport": "Sostieni",
+  "rateBtn": "Valuta",
+  "rateNo": "Ignora"
 }

@@ -6,8 +6,9 @@ import type { Platform, SectionId } from '../core/types';
  * row    - sidebar row (small X + compact pending overlay)
  * mini   - collapsed sidebar avatar (no X)
  * search - search dropdown / results (no X)
+ * notice - notification (bell list or pop-up toast); hidden for a hidden channel, no X
  */
-export type ItemKind = 'tile' | 'row' | 'mini' | 'search';
+export type ItemKind = 'tile' | 'row' | 'mini' | 'search' | 'notice';
 
 export interface Item {
   /** Element that gets hidden / overlaid. */

@@ -71,6 +71,19 @@ describe('data', () => {
     expect(migrate(undefined).settings.hiddenTiles).toBe('placeholder');
   });
 
+  it('channel names with spaces (stream titles saved by mistake) are dropped', () => {
+    const d = migrate({
+      channels: {
+        a: { login: 'kebab_u_rudego', displayName: 'Spacer po mieście | IRL' },
+        b: { login: 'ppim', displayName: 'PPIM' },
+      },
+    });
+    expect(d.channels.kebab_u_rudego?.displayName).toBeUndefined();
+    expect(d.channels.ppim?.displayName).toBe('PPIM');
+    expect(addChannel(d, 'kebab_u_rudego', 'Kebab_u_Rudego')?.displayName).toBe('Kebab_u_Rudego');
+    expect(addChannel(d, 'ppim', 'jakiś tytuł')?.displayName).toBe('PPIM');
+  });
+
   it('migrate survives garbage and keeps valid entries', () => {
     expect(migrate(null).channels).toEqual({});
     const d = migrate({

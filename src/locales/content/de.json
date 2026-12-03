@@ -20,5 +20,9 @@
   "toastShown": "{0} ist nicht mehr ausgeblendet.",
   "hideSection": "Bereich „{0}“ ausblenden",
   "toastSection": "Bereich „{0}“ ausgeblendet. Du kannst ihn in den Einstellungen der Erweiterung wieder einblenden.",
-  "carousel": "Karussell auf der Startseite"
+  "carousel": "Karussell auf der Startseite",
+  "rateAsk": "Gefällt dir die Erweiterung? Wir freuen uns über eine Bewertung oder deine Unterstützung.",
+  "rateSupport": "Unterstützen",
+  "rateBtn": "Bewerten",
+  "rateNo": "Ignorieren"
 }

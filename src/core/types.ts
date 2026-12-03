@@ -36,6 +36,10 @@ export interface Settings {
   /** The user has used "Change this" on a placeholder once; stop offering it. */
   phHintDone: boolean;
   lang: LangSetting;
+  /** When the extension was first used (ms). Set by the background script; drives the rating prompt. */
+  since?: number;
+  /** The rating prompt was answered (rated or dismissed): never show it again. */
+  rateDone: boolean;
 }
 
 export interface Data {

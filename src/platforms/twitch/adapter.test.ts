@@ -107,6 +107,43 @@ describe('twitch adapter', () => {
   });
 });
 
+describe('twitch mobile (m.twitch.tv)', () => {
+  it('article card: login, name without "(login)", category; box is the list cell', () => {
+    (window as unknown as { happyDOM: { setURL(u: string): void } }).happyDOM.setURL(
+      'https://m.twitch.tv/directory/category/just-chatting',
+    );
+    document.body.innerHTML = `<div role="list"><div id="cell"><div><article>
+      <a href="/yuyuta0702"><h2 title="t">Tytuł</h2></a>
+      <a href="/yuyuta0702/home">ゆゆうた (yuyuta0702)</a>
+      <a href="/directory/category/just-chatting">Just Chatting</a>
+    </article></div></div><div id="other"></div></div>`;
+    const it = twitch.items(document).find((i) => i.login === 'yuyuta0702');
+    expect(it?.el.id).toBe('cell');
+    expect(it?.displayName).toBe('ゆゆうた');
+    expect(it?.category).toEqual({ slug: 'just-chatting', name: 'Just Chatting' });
+  });
+});
+
+describe('twitch notifications', () => {
+  it('bell list and toasts give the channel; blog links are ignored', () => {
+    document.body.innerHTML = `
+      <div data-test-selector="persistent-notification" id="n1">
+        <a data-test-selector="persistent-notification__click" href="https://www.twitch.tv/kanal_alfa">Kanal_Alfa is live</a>
+      </div>
+      <div data-test-selector="persistent-notification" id="n2">
+        <a data-test-selector="persistent-notification__click" href="https://blog.twitch.tv/2026/10/16/news/">News</a>
+      </div>
+      <div data-a-target="onsite-notifications-toast-manager">
+        <div id="t1"><div><a href="/kanal_beta"><img alt=""></a><p>Kanal_Beta started streaming</p></div></div>
+      </div>`;
+    const got = twitch.items(document).filter((i) => i.kind === 'notice');
+    expect(got.map((i) => [i.el.id, i.login])).toEqual([
+      ['n1', 'kanal_alfa'],
+      ['t1', 'kanal_beta'],
+    ]);
+  });
+});
+
 describe('twitch channel page', () => {
   it('display name comes from the stream header, not from the first h1 on the page', () => {
     history.pushState({}, '', '/kanal_delta');

@@ -20,5 +20,9 @@
   "toastShown": "{0} usunięty z ukrytych.",
   "hideSection": "Schowaj sekcję „{0}”",
   "toastSection": "Sekcja „{0}” schowana. Przywrócisz ją w ustawieniach wtyczki.",
-  "carousel": "Karuzela na stronie głównej"
+  "carousel": "Karuzela na stronie głównej",
+  "rateAsk": "Podoba Ci się wtyczka? Będzie nam miło, jeśli ją ocenisz lub wesprzesz.",
+  "rateSupport": "Wesprzyj",
+  "rateBtn": "Oceń",
+  "rateNo": "Ignoruj"
 }

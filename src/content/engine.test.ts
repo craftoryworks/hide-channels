@@ -1,4 +1,4 @@
-import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, onTestFinished } from 'vitest';
 import { fakeBrowser } from 'wxt/testing/fake-browser';
 import { emptyData } from '../core/data';
 import { load, save, update } from '../core/store';
@@ -47,6 +47,33 @@ describe('engine', () => {
     items[0]?.click();
     await tick();
     expect(Object.keys((await load()).channels)).toContain('kanal_alfa');
+  });
+
+  it('rating request: up to 3 visible placeholders, heart and star, Ignore removes it', async () => {
+    // happy-dom has no layout: pretend every element is on screen
+    const rect = HTMLElement.prototype.getBoundingClientRect;
+    HTMLElement.prototype.getBoundingClientRect = () => new DOMRect(10, 10, 200, 120);
+    onTestFinished(() => {
+      HTMLElement.prototype.getBoundingClientRect = rect;
+    });
+    document.body.innerHTML = CARD.repeat(5);
+    const d = emptyData();
+    d.settings.since = Date.now() - 40 * 24 * 60 * 60 * 1000;
+    for (const c of ['kanal_alfa', 'b', 'c', 'd', 'e'])
+      d.channels[c] = { login: c, on: { twitch: true, kick: true }, addedAt: 1 };
+    await save(d);
+    startEngine(twitch, fakeCtx());
+    await tick(900);
+    expect(document.querySelectorAll('[data-hc-ph]').length).toBe(5);
+    expect(document.querySelectorAll('.hc-ph .hc-rate').length).toBe(3);
+    const rate = document.querySelector('.hc-ph .hc-rate');
+    const links = rate?.querySelectorAll('a') ?? [];
+    expect([...links].map((a) => a.querySelector('svg') !== null)).toEqual([true, true]);
+    expect(links[0]?.getAttribute('href')).toBe('https://ko-fi.com/craftory');
+    rate?.querySelector('button')?.click();
+    await tick();
+    expect((await load()).settings.rateDone).toBe(true);
+    expect(document.querySelector('.hc-rate')).toBeNull();
   });
 
   it('switching the platform off removes every control and mark', async () => {

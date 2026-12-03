@@ -38,7 +38,7 @@ Unofficial, not affiliated with or endorsed by Twitch or Kick. The demo above us
 - Hide whole sections: the home page carousel, recommended channels, recommended categories, "viewers also watch".
 - Hidden tiles can leave a neutral "Channel hidden" spot instead of disappearing, so the site does not keep loading more content forever.
 - Export and import the list as a JSON file (for backups or moving to another browser).
-- Everything stays in your browser: no account, no server, no analytics.
+- Everything stays in your browser: no account, no analytics, nothing about you is sent.
 - Available in English, Polish, Spanish, Portuguese (Brazil), German, French, Italian, Turkish and Ukrainian.
 
 Hiding from the sidebar works the same way: hover a row, click X, and the row is gone after a refresh.
@@ -63,7 +63,9 @@ Opera Add-ons is coming soon. Until then, Opera can install it from the Chrome W
 
 ## Privacy
 
-The extension stores your list and settings only in your browser (`storage` permission) and never sends them anywhere: no account, no analytics, no tracking. Full policy: <https://craftory.works/hide-channels/privacy/>
+The extension stores your list and settings only in your browser (`storage` permission) and never sends them anywhere: no account, no analytics, no tracking.
+
+Every few hours it downloads [`remote/selectors.json`](remote/selectors.json) from this repository: page rules (CSS selectors) that override the built-in ones when Twitch or Kick change their pages, so a fix does not have to wait for a store review. The file is data only, never code; the request carries nothing about you. Full policy: <https://craftory.works/hide-channels/privacy/>
 
 ## Disclaimer
 
@@ -74,7 +76,7 @@ The extension is provided "as is", without warranty of any kind (see sections 15
 ## Known issues
 
 - Kick "Categories for you" tiles carry only an English category name and no link, so they are matched by name. A category with a very different name on the two sites may not be hidden there.
-- The mobile site `m.twitch.tv` is not supported yet.
+- On the mobile site `m.twitch.tv` only stream tiles are hidden (no sidebar or carousel there).
 
 ## Development
 
