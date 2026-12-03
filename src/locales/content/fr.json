@@ -20,5 +20,9 @@
   "toastShown": "{0} ne fait plus partie des éléments masqués.",
   "hideSection": "Masquer la section « {0} »",
   "toastSection": "Section « {0} » masquée. Vous pouvez la réafficher dans les paramètres de l’extension.",
-  "carousel": "Carrousel de la page d’accueil"
+  "carousel": "Carrousel de la page d’accueil",
+  "rateAsk": "Vous aimez l’extension ? Une note ou votre soutien nous ferait très plaisir.",
+  "rateSupport": "Soutenir",
+  "rateBtn": "Noter",
+  "rateNo": "Ignorer"
 }

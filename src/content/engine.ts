@@ -6,6 +6,7 @@ import { Matcher } from '../core/matcher';
 import { normName, normSlug } from '../core/normalize';
 import { load, update, watch } from '../core/store';
 import type { Data, SectionId } from '../core/types';
+import { shouldAskRating, storeReviewUrl } from '../ui/rate';
 import { CSS, type IconName, icon } from './styles';
 import type { Adapter, Carousel, Item } from './types';
 
@@ -157,7 +158,9 @@ export function startEngine(adapter: Adapter, ctx: ContentScriptContext): { scan
   }
 
   let openMenu: HTMLElement | undefined;
+  let menuTimer = 0;
   function closeMenu() {
+    window.clearTimeout(menuTimer);
     if (!openMenu) return;
     openMenu.parentElement?.querySelector(':scope > .hc-x')?.setAttribute('aria-expanded', 'false');
     openMenu.remove();
@@ -184,7 +187,15 @@ export function startEngine(adapter: Adapter, ctx: ContentScriptContext): { scan
       });
       m.append(b);
     }
-    m.addEventListener('mouseleave', closeMenu);
+    // Close a moment after the pointer leaves, so a short slip off the menu (or back to the X) keeps it open.
+    const later = () => {
+      window.clearTimeout(menuTimer);
+      menuTimer = window.setTimeout(closeMenu, 400);
+    };
+    const keep = () => window.clearTimeout(menuTimer);
+    m.addEventListener('mouseleave', later);
+    m.addEventListener('mouseenter', keep);
+    xBtn.addEventListener('mouseenter', keep);
     m.addEventListener('mousedown', (e) => e.stopPropagation());
     host.append(m);
     xBtn.setAttribute('aria-expanded', 'true');
@@ -242,7 +253,7 @@ export function startEngine(adapter: Adapter, ctx: ContentScriptContext): { scan
 
   function setOverlay(it: Item, reason: Reason | undefined) {
     let o = it.el.querySelector<HTMLElement>(':scope > .hc-pending');
-    if (!reason || it.kind === 'mini' || it.kind === 'search') {
+    if (!reason || it.kind === 'mini' || it.kind === 'search' || it.kind === 'notice') {
       o?.remove();
       return;
     }
@@ -317,8 +328,71 @@ export function startEngine(adapter: Adapter, ctx: ContentScriptContext): { scan
     });
   }
 
+  const reviewUrl = storeReviewUrl();
+  /** Every placeholder carries the request until it is answered. */
+  const RATE_TILES = 3;
+  const rateHosts = new Set<HTMLElement>();
+  const onScreen = (e: HTMLElement) => {
+    const r = e.getBoundingClientRect();
+    return r.width > 0 && r.bottom > 0 && r.right > 0 && r.top < innerHeight && r.left < innerWidth;
+  };
+  /** Up to three random placeholders on screen carry the request until it is answered. */
+  function pickRate() {
+    if (!reviewUrl || !shouldAskRating(live)) {
+      rateHosts.clear();
+      return;
+    }
+    for (const h of rateHosts)
+      if (!h.isConnected || !h.hasAttribute('data-hc-ph') || !onScreen(h)) rateHosts.delete(h);
+    const free = [...document.querySelectorAll<HTMLElement>('[data-hc-ph]')].filter(
+      (e) => !rateHosts.has(e) && onScreen(e),
+    );
+    while (rateHosts.size < RATE_TILES && free.length)
+      rateHosts.add(free.splice(Math.floor(Math.random() * free.length), 1)[0] as HTMLElement);
+  }
+  const askRate = (host: HTMLElement) => rateHosts.has(host);
+  // Scrolling moves placeholders on and off screen without changing the page.
+  ctx.addEventListener(
+    window,
+    'scroll',
+    () => {
+      if (rateHosts.size || (reviewUrl && live && shouldAskRating(live))) schedule(400);
+    },
+    { passive: true },
+  );
+  function rateDone() {
+    update((d) => {
+      d.settings.rateDone = true;
+    });
+  }
+  function makeRate(): HTMLElement {
+    const box = el('div', 'hc-rate');
+    const q = el('span', '');
+    q.textContent = t.rateAsk;
+    const link = (href: string, label: string, ico: IconName) => {
+      const a = el('a', '', ico);
+      a.append(label);
+      a.href = href;
+      a.target = '_blank';
+      a.rel = 'noopener';
+      a.addEventListener('click', (e) => {
+        e.stopPropagation();
+        if (trusted(e)) rateDone();
+      });
+      a.addEventListener('mousedown', (e) => e.stopPropagation());
+      return a;
+    };
+    box.append(
+      q,
+      link('https://ko-fi.com/craftory', t.rateSupport, 'heart'),
+      link(reviewUrl ?? '', t.rateBtn, 'star'),
+      makeBtn(t.rateNo, rateDone),
+    );
+    return box;
+  }
+
   /** Neutral "hidden" card in place of the tile. Deliberately without the name. */
-  function setPlaceholder(el: HTMLElement, text: string | undefined, btn?: 'why' | 'change') {
+  function setPlaceholder(el: HTMLElement, text: string | undefined, btn?: 'why' | 'change' | 'rate') {
     let p = el.querySelector<HTMLElement>(':scope > .hc-ph');
     setAttr(el, 'data-hc-ph', !!text);
     if (!text) {
@@ -333,7 +407,7 @@ export function startEngine(adapter: Adapter, ctx: ContentScriptContext): { scan
     }
     const span = p.querySelector(':scope > span') as HTMLElement;
     if (span.textContent !== text) span.textContent = text;
-    let b = p.querySelector<HTMLButtonElement>(':scope > button');
+    let b = p.querySelector<HTMLElement>(':scope > [data-kind]');
     if (b && b.dataset.kind !== btn) {
       b.remove();
       b = null;
@@ -342,7 +416,9 @@ export function startEngine(adapter: Adapter, ctx: ContentScriptContext): { scan
       b =
         btn === 'why'
           ? makeBtn(t.phWhy, () => toast(t.phWhyText, undefined, 20000))
-          : makeBtn(t.phChange, openSettings);
+          : btn === 'rate'
+            ? makeRate()
+            : makeBtn(t.phChange, openSettings);
       b.dataset.kind = btn;
       p.append(b);
     }
@@ -369,7 +445,13 @@ export function startEngine(adapter: Adapter, ctx: ContentScriptContext): { scan
     setPlaceholder(
       it.el,
       ph ? (it.isCategory || !(a.chan && l.chan) ? t.phCategory : t.phChannel) : undefined,
-      guard ? 'why' : wantPh && !live.settings.phHintDone ? 'change' : undefined,
+      guard
+        ? 'why'
+        : wantPh && askRate(it.el)
+          ? 'rate'
+          : wantPh && !live.settings.phHintDone
+            ? 'change'
+            : undefined,
     );
     setAttr(it.el, 'data-hc-hidden', hidden && !ph);
     setAttr(it.el, 'data-hc-pending', !!reason);
@@ -583,7 +665,14 @@ export function startEngine(adapter: Adapter, ctx: ContentScriptContext): { scan
     }
     if (!style.isConnected) (document.head || document.documentElement).append(style);
     const exempt = adapter.pageCategory(document);
+    pickRate();
     for (const it of adapter.items(document)) render(it, exempt);
+    // Placeholders made in this pass were not candidates yet: pick again and redraw if it changed.
+    if (rateHosts.size < RATE_TILES) {
+      const before = rateHosts.size;
+      pickRate();
+      if (rateHosts.size !== before) schedule(300);
+    }
     renderSections();
     renderCarousel();
     renderChannelPage();

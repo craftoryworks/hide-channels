@@ -12,6 +12,12 @@ export const CSS = `
 .hc-ph button{all:unset;pointer-events:auto;cursor:pointer;padding:4px 10px;border-radius:6px;border:1px solid rgba(140,146,156,.45);
   font:600 12px/1.3 Inter,"Roobert",system-ui,sans-serif;color:rgb(170,176,186)}
 .hc-ph button:hover{border-color:#f2a33a;color:#f2a33a}
+.hc-rate{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:6px 8px;font-weight:500;color:rgb(170,176,186)}
+.hc-rate span{flex-basis:100%}
+.hc-rate a{pointer-events:auto;cursor:pointer;padding:4px 10px;border-radius:6px;border:1px solid rgba(140,146,156,.45);
+  color:rgb(170,176,186)!important;font:600 12px/1.3 Inter,"Roobert",system-ui,sans-serif;text-decoration:none!important}
+.hc-rate a:hover{border-color:#f2a33a;color:#f2a33a!important}
+.hc-rate a,.hc-rate button{display:inline-flex;align-items:center;gap:5px}
 [data-hc-item="row"][data-hc-pending]>:not(.hc-pending){opacity:.35}
 [data-hc-item="mini"][data-hc-pending],[data-hc-item="search"][data-hc-pending]{opacity:.35}
 
@@ -26,6 +32,7 @@ export const CSS = `
 
 .hc-menu{position:absolute;top:36px;right:6px;z-index:2147483002;display:flex;flex-direction:column;min-width:190px;max-width:260px;padding:4px;
   background:#22262e;border:1px solid #3a3f4a;border-radius:8px;box-shadow:0 8px 24px rgba(0,0,0,.5)}
+.hc-menu::before{content:"";position:absolute;left:0;right:0;top:-8px;height:8px}
 .hc-menu button{all:unset;box-sizing:border-box;padding:8px 10px;border-radius:6px;cursor:pointer;color:#e8eaed;
   font:500 13px/1.3 Inter,"Roobert",system-ui,sans-serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .hc-menu button:hover,.hc-menu button:focus-visible{background:#2c313a}
@@ -63,6 +70,18 @@ export const CSS = `
 const SVG_NS = 'http://www.w3.org/2000/svg';
 const ICONS = {
   x: { size: 12, width: 3, paths: ['M6 6l12 12M18 6L6 18'] },
+  heart: {
+    size: 13,
+    width: 2,
+    paths: [
+      'M12 20s-7-4.4-9.3-8.8C1.2 8.2 2.9 4.5 6.5 4.5c2.2 0 3.6 1.3 5.5 3.4 1.9-2.1 3.3-3.4 5.5-3.4 3.6 0 5.3 3.7 3.8 6.7C19 15.6 12 20 12 20z',
+    ],
+  },
+  star: {
+    size: 13,
+    width: 2,
+    paths: ['M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8-4.3-4.1 5.9-.9z'],
+  },
   eyeOff: {
     size: 18,
     width: 2,

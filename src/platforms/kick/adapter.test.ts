@@ -23,6 +23,16 @@ const CARD = `
   </div></div>
 </div></div></section>`;
 
+// 2026-12: no name link any more; the only a[title] holds the stream title, the name is a plain span.
+const CARD_2026_12 = `
+<div data-testid="livestream-results-card" id="card2"><div>
+  <a data-card-link="true" href="/kebab_u_rudego"></a>
+  <a href="/kebab_u_rudego"><span>LIVE</span></a>
+  <div><div><div><div><span>Kebab_u_Rudego</span></div></div></div>
+    <a title="Spacer po mieście | IRL" href="/kebab_u_rudego"><h3>Spacer po mieście | IRL</h3></a>
+    <a href="/category/irl"><span>IRL</span></a><button>Polski</button></div>
+</div></div>`;
+
 const SIDEBAR = `
 <div><section id="fol"><div>Obserwowane</div>
   <button id="frow"><a data-testid="sidebar-following-channel-1" href="/ppim"><div><img alt="ppim"></div>
@@ -51,6 +61,14 @@ describe('kick adapter', () => {
     expect(it?.category).toEqual({ slug: 'just-chatting', name: 'Rozmowy' });
   });
 
+  it('stream card 2026-12: name from the span, not the stream title', () => {
+    document.body.innerHTML = CARD_2026_12;
+    const [it] = kick.items(document);
+    expect(it?.login).toBe('kebab_u_rudego');
+    expect(it?.displayName).toBe('Kebab_u_Rudego');
+    expect(it?.category).toEqual({ slug: 'irl', name: 'IRL' });
+  });
+
   it('sidebar rows, sections and followed', () => {
     document.body.innerHTML = SIDEBAR;
     const items = kick.items(document);
@@ -61,6 +79,14 @@ describe('kick adapter', () => {
       ['sidebarChannels', 'rec', 'rechead', 'recmore'],
     ]);
     expect(kick.followed(document)?.more?.textContent).toBe('Więcej');
+  });
+
+  it('toast notification gives the channel', () => {
+    document.body.innerHTML = `<section aria-label="Notifications alt+T"><ol>
+      <li data-sonner-toast id="t1"><a href="/kebab_u_rudego">Kebab_u_Rudego is live</a></li>
+      <li data-sonner-toast id="t2"><span>Saved</span></li></ol></section>`;
+    const got = kick.items(document).filter((i) => i.kind === 'notice');
+    expect(got.map((i) => [i.el.id, i.login])).toEqual([['t1', 'kebab_u_rudego']]);
   });
 
   it('category tiles use English name from data-testid', () => {

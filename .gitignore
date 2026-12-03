@@ -10,3 +10,4 @@ stats.html
 *.crx
 *.xpi
 web-ext-artifacts/
+smoke-output/

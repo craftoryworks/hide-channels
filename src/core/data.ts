@@ -21,6 +21,7 @@ export function defaultSettings(): Settings {
     hiddenTiles: 'placeholder',
     phHintDone: false,
     lang: 'auto',
+    rateDone: false,
   };
 }
 
@@ -40,6 +41,9 @@ export const MAX_NAME = 100;
 /** Twitch logins: letters, digits, "_"; Kick slugs also allow "-". */
 export const isLogin = (s: string) => /^[a-z0-9_-]{1,50}$/.test(s);
 const clip = (s: string) => s.trim().slice(0, MAX_NAME);
+/** Twitch and Kick channel names have no spaces; anything else (e.g. a stream title) is dropped. */
+const channelName = (s: unknown) =>
+  typeof s === 'string' && !/\s/.test(s.trim()) ? clip(s) || undefined : undefined;
 
 const isObj = (x: unknown): x is Record<string, unknown> =>
   typeof x === 'object' && x !== null && !Array.isArray(x);
@@ -64,7 +68,7 @@ export function migrate(raw: unknown): Data {
       if (!isLogin(login)) continue;
       d.channels[login] = {
         login,
-        displayName: typeof v.displayName === 'string' ? clip(v.displayName) || undefined : undefined,
+        displayName: channelName(v.displayName),
         on: flags(v.on),
         addedAt: typeof v.addedAt === 'number' ? v.addedAt : Date.now(),
       };
@@ -109,6 +113,8 @@ export function migrate(raw: unknown): Data {
       d.settings.hiddenTiles = s.hiddenTiles;
     if (typeof s.phHintDone === 'boolean') d.settings.phHintDone = s.phHintDone;
     if (isLangSetting(s.lang)) d.settings.lang = s.lang;
+    if (typeof s.since === 'number' && s.since > 0) d.settings.since = s.since;
+    if (typeof s.rateDone === 'boolean') d.settings.rateDone = s.rateDone;
   }
   return d;
 }
@@ -129,7 +135,7 @@ export function mergeData(a: Data, b: Data): Data {
 export function addChannel(d: Data, login: string, displayName?: string): ChannelEntry | undefined {
   const key = normLogin(login);
   if (!isLogin(key)) return;
-  const name = displayName ? clip(displayName) || undefined : undefined;
+  const name = channelName(displayName);
   const existing = d.channels[key];
   if (existing) {
     existing.on = allOn();

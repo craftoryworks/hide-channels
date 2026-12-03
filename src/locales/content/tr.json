@@ -20,5 +20,9 @@
   "toastShown": "{0} gizlenenlerden çıkarıldı.",
   "hideSection": "“{0}” bölümünü gizle",
   "toastSection": "“{0}” bölümü gizlendi. Uzantı ayarlarından geri getirebilirsin.",
-  "carousel": "Ana sayfa karuseli"
+  "carousel": "Ana sayfa karuseli",
+  "rateAsk": "Uzantıyı beğendin mi? Bir puan ya da desteğin bizi çok mutlu eder.",
+  "rateSupport": "Destekle",
+  "rateBtn": "Puan ver",
+  "rateNo": "Yoksay"
 }

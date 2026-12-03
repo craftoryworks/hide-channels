@@ -20,5 +20,9 @@
   "toastShown": "{0} saiu da lista de ocultos.",
   "hideSection": "Ocultar a seção “{0}”",
   "toastSection": "Seção “{0}” ocultada. Você pode trazê-la de volta nas configurações da extensão.",
-  "carousel": "Carrossel da página inicial"
+  "carousel": "Carrossel da página inicial",
+  "rateAsk": "Está gostando da extensão? Ficaríamos gratos por uma avaliação ou pelo seu apoio.",
+  "rateSupport": "Apoiar",
+  "rateBtn": "Avaliar",
+  "rateNo": "Ignorar"
 }
