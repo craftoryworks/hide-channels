@@ -1,7 +1,7 @@
-name: Smoke (live sites)
+name: Live sites test (Twitch, Kick)
 
 # Daily check that the extension still works on twitch.tv and kick.com. A failed run sends the
-# usual GitHub e-mail; screenshots of failing pages are attached to the run.
+# usual GitHub e-mail; the reason is shown on the run page, screenshots are attached to the run.
 on:
   schedule:
     - cron: '17 6 * * *'
