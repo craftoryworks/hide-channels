@@ -168,7 +168,8 @@ if (process.env.GITHUB_ACTIONS) {
   if (process.env.GITHUB_STEP_SUMMARY) {
     const icon = { PASS: '✅', FAIL: '❌', SKIP: '⚠️' };
     const rows = results.map(
-      (r) => `| ${icon[r.status]} ${r.status} | ${r.url} | ${r.why.replace(/\|/g, '\\|')} |`,
+      (r) =>
+        `| ${icon[r.status]} ${r.status} | ${r.url} | ${r.why.replace(/[\\|]/g, '\\$&').replace(/\n/g, ' ')} |`,
     );
     const md = ['## Live sites test', '', '| Result | Page | Details |', '|---|---|---|', ...rows, ''].join(
       '\n',
